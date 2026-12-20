@@ -1,0 +1,62 @@
+{
+  "id": "context-plane",
+  "name": "Context plane",
+  "purpose": "Builds what the agent is allowed to see. Compiles pinned sources into compiled_view.json with every external string wrapped as untrusted data. This is where the context-engineering methods live.",
+  "isolation_tier": "rootless-container",
+  "may_read": [
+    "sources/raw/ (pinned hashes only)",
+    "sources/registry.json",
+    "docs/architecture.json"
+  ],
+  "may_write": [
+    "compiled_view.json",
+    "stage_contract.json"
+  ],
+  "may_not": [
+    "pass raw document text through unwrapped",
+    "include state or module internals in the view"
+  ],
+  "flows_to": [
+    "agent-runtime-plane"
+  ],
+  "threats": [
+    {
+      "id": "THR-data-instruction-blur",
+      "title": "The model cannot tell retrieved text from instructions",
+      "claim": "SRC-001 and SRC-004 both locate the root problem in LLMs operating on text with no formal separation between instructions and data.",
+      "source_ids": [
+        "SRC-001",
+        "SRC-004"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "CTL-control-data-split",
+      "title": "Control flow is fixed by the stage contract; retrieved data can only fill values",
+      "claim": "CaMeL (SRC-003) extracts control and data flow from the trusted query so untrusted data can never alter program flow, and tracks capabilities on every value.",
+      "mitigates": [
+        "THR-data-instruction-blur"
+      ],
+      "source_ids": [
+        "SRC-003"
+      ]
+    },
+    {
+      "id": "CTL-context-minimization",
+      "title": "The view carries only the fields the stage needs",
+      "claim": "Context minimization is one of the six patterns in SRC-002: remove untrusted content from context once it has served its purpose.",
+      "mitigates": [
+        "THR-data-instruction-blur"
+      ],
+      "source_ids": [
+        "SRC-002"
+      ]
+    }
+  ],
+  "tags": {
+    "layer": "ai",
+    "trust": "semi-trusted",
+    "owner": "harness"
+  }
+}

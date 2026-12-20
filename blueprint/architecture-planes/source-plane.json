@@ -1,0 +1,51 @@
+{
+  "id": "source-plane",
+  "name": "Source plane",
+  "purpose": "Downloads approved documents, hashes them, pins them in the registry. The only plane with outbound network, limited to the allowlisted hosts in the registry.",
+  "isolation_tier": "rootless-container",
+  "may_read": [
+    "sources/registry.json",
+    "allowlisted https hosts"
+  ],
+  "may_write": [
+    "sources/raw/",
+    "sources/registry.json (sha256, retrieved_at only)"
+  ],
+  "may_not": [
+    "fetch a host not in the registry",
+    "overwrite a pinned hash without a ledger event"
+  ],
+  "flows_to": [
+    "context-plane",
+    "policy-plane"
+  ],
+  "threats": [
+    {
+      "id": "THR-poisoned-source",
+      "title": "An approved document changes upstream or was adversarial from the start",
+      "claim": "OWASP LLM03:2025 Supply Chain and LLM04:2025 Data and Model Poisoning cover compromised third-party content entering the pipeline.",
+      "source_ids": [
+        "SRC-005",
+        "SRC-001"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "CTL-content-address",
+      "title": "Every source is stored and referenced by sha256; drift fails the plan",
+      "claim": "Pinning retrieved content by hash makes an upstream change a visible diff rather than a silent refresh; SRC-005 lists integrity verification of third-party content as a supply-chain mitigation.",
+      "mitigates": [
+        "THR-poisoned-source"
+      ],
+      "source_ids": [
+        "SRC-005"
+      ]
+    }
+  ],
+  "tags": {
+    "layer": "infrastructure",
+    "trust": "semi-trusted",
+    "owner": "harness"
+  }
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>terraform-agentic-blueprint - terraform-agentic-blueprint</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{--bg:#0f1115;--fg:#e6e6e6;--mut:#9aa0a6;--card:#171a21;--line:#2a2f3a;--acc:#6cb6ff;--warn:#ffb86c;--bad:#ff6c6c;--ok:#7bd88f}
+@media (prefers-color-scheme: light){:root{--bg:#fafafa;--fg:#1b1b1b;--mut:#5f6368;--card:#fff;--line:#ddd;--acc:#0b63c4;--warn:#b26a00;--bad:#b00020;--ok:#1e7f3c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+header{padding:18px 28px;border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header .meta{color:var(--mut);font-family:ui-monospace,Consolas,monospace;font-size:12px}
+nav a{color:var(--acc);text-decoration:none;margin-right:14px}nav a.cur{text-decoration:underline}
+main{padding:20px 28px;max-width:1400px}section{margin-bottom:34px}
+h2{font-size:17px;border-left:3px solid var(--acc);padding-left:10px}h3{font-size:15px;margin:18px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:12px;color:var(--mut);margin-right:4px}
+.tier-host{color:#ffb86c}.tier-rootless-container{color:#7bd88f}.tier-qemu-vm{color:#b48cff}.tier-network{color:#6cb6ff}
+.card.tier-network{border-left:4px solid #6cb6ff}.card.tier-host{border-left:4px solid #ffb86c}.card.tier-rootless-container{border-left:4px solid #7bd88f}.card.tier-qemu-vm{border-left:4px solid #b48cff}
+.warn{color:var(--warn)}.bad{color:var(--bad)}.mut{color:var(--mut)}
+.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto}
+ul.plain{margin:4px 0;padding-left:18px}</style></head>
+<body>
+<header><h1>terraform-agentic-blueprint</h1><nav><a class="cur" href="index.html">Overview</a><a href="views/infrastructure.html">Infrastructure</a><a href="views/flow.html">Flow</a><a href="views/security.html">Security</a><a href="views/research.html">Research</a><a href="views/changes.html">Changes</a></nav>
+<span class="meta">arch v1 &middot; inputs 21f712b3d089 &middot; 7 planes &middot; 5 sources</span></header>
+<main>
+<section><h2>Architecture planes</h2><p class="mut">Tiers, top to bottom: <span class="tag" style="border-color:#b48cff;color:#b48cff">QEMU VM (most isolated)</span> <span class="tag" style="border-color:#7bd88f;color:#7bd88f">Rootless container</span> <span class="tag" style="border-color:#ffb86c;color:#ffb86c">Host (root of trust)</span> <span class="tag" style="border-color:#6cb6ff;color:#6cb6ff">Network (foundation, default deny)</span></p><pre class="mermaid">
+flowchart TB
+  subgraph tier_rootless_container["Rootless container"]
+    direction LR
+    agent_runtime_plane["Agent runtime"]:::rootless_container
+    context_plane["Context plane"]:::rootless_container
+    render_plane["Render plane"]:::rootless_container
+    source_plane["Source plane"]:::rootless_container
+  end
+  subgraph tier_host["Host (root of trust)"]
+    direction LR
+    control_plane["Control plane"]:::host
+    policy_plane["Policy plane"]:::host
+  end
+  subgraph tier_network["Network (foundation, default deny)"]
+    direction LR
+    network_plane["Network plane"]:::network
+  end
+  tier_rootless_container ~~~ tier_host
+  tier_host ~~~ tier_network
+  agent_runtime_plane --> control_plane
+  context_plane --> agent_runtime_plane
+  control_plane --> policy_plane
+  control_plane --> render_plane
+  network_plane --> source_plane
+  policy_plane --> control_plane
+  render_plane --> context_plane
+  source_plane --> context_plane
+  source_plane --> policy_plane
+  classDef rootless_container fill:#1f3d2b,stroke:#7bd88f,stroke-width:2px,color:#ffffff
+  style tier_rootless_container fill:#1f3d2b33,stroke:#7bd88f,stroke-width:2px,color:#7bd88f
+  classDef host fill:#4a3517,stroke:#ffb86c,stroke-width:2px,color:#ffffff
+  style tier_host fill:#4a351733,stroke:#ffb86c,stroke-width:2px,color:#ffb86c
+  classDef network fill:#1c3350,stroke:#6cb6ff,stroke-width:2px,color:#ffffff
+  style tier_network fill:#1c335033,stroke:#6cb6ff,stroke-width:2px,color:#6cb6ff
+</pre></section>
+<section><div class="grid">
+<div class="card"><h3><a href="views/infrastructure.html">Infrastructure</a></h3><p>7 planes across 3 isolation tiers. What each one may read, write and must not touch.</p></div>
+<div class="card"><h3><a href="views/flow.html">Flow</a></h3><p>9 edges. Which artifact crosses each boundary.</p></div>
+<div class="card"><h3><a href="views/security.html">Security</a></h3><p>8 threats, 9 controls, 0 unmitigated. Every one cites a pinned source.</p></div>
+<div class="card"><h3><a href="views/research.html">Research</a></h3><p>5 pinned sources. Hashes, URLs, and what each one grounds.</p></div>
+</div></section>
+<section><p class="mut mono">input fingerprint 21f712b3d089441a08ba22aab47df8274333559c67106dd049c03cb6c7c5b3a9</p></section>
+</main>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'strict', flowchart: { curve: 'basis' } });
+</script>
+</body></html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Research - terraform-agentic-blueprint</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{--bg:#0f1115;--fg:#e6e6e6;--mut:#9aa0a6;--card:#171a21;--line:#2a2f3a;--acc:#6cb6ff;--warn:#ffb86c;--bad:#ff6c6c;--ok:#7bd88f}
+@media (prefers-color-scheme: light){:root{--bg:#fafafa;--fg:#1b1b1b;--mut:#5f6368;--card:#fff;--line:#ddd;--acc:#0b63c4;--warn:#b26a00;--bad:#b00020;--ok:#1e7f3c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+header{padding:18px 28px;border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header .meta{color:var(--mut);font-family:ui-monospace,Consolas,monospace;font-size:12px}
+nav a{color:var(--acc);text-decoration:none;margin-right:14px}nav a.cur{text-decoration:underline}
+main{padding:20px 28px;max-width:1400px}section{margin-bottom:34px}
+h2{font-size:17px;border-left:3px solid var(--acc);padding-left:10px}h3{font-size:15px;margin:18px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:12px;color:var(--mut);margin-right:4px}
+.tier-host{color:#ffb86c}.tier-rootless-container{color:#7bd88f}.tier-qemu-vm{color:#b48cff}.tier-network{color:#6cb6ff}
+.card.tier-network{border-left:4px solid #6cb6ff}.card.tier-host{border-left:4px solid #ffb86c}.card.tier-rootless-container{border-left:4px solid #7bd88f}.card.tier-qemu-vm{border-left:4px solid #b48cff}
+.warn{color:var(--warn)}.bad{color:var(--bad)}.mut{color:var(--mut)}
+.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto}
+ul.plain{margin:4px 0;padding-left:18px}</style></head>
+<body>
+<header><h1>Research</h1><nav><a href="../index.html">Overview</a><a href="../views/infrastructure.html">Infrastructure</a><a href="../views/flow.html">Flow</a><a href="../views/security.html">Security</a><a class="cur" href="../views/research.html">Research</a><a href="../views/changes.html">Changes</a></nav>
+<span class="meta">arch v1 &middot; inputs 21f712b3d089 &middot; 7 planes &middot; 5 sources</span></header>
+<main>
+<section><h2>Sources to the threats and controls they ground</h2><pre class="mermaid">
+flowchart LR
+  SRC_001[("SRC-001")]
+  SRC_002[("SRC-002")]
+  SRC_003[("SRC-003")]
+  SRC_004[("SRC-004")]
+  SRC_005[("SRC-005")]
+  SRC_001 --> THR_indirect_injection{{"Instructions hidden in retrieved data hijack the agent"}}
+  SRC_005 --> THR_indirect_injection{{"Instructions hidden in retrieved data hijack the agent"}}
+  SRC_004 --> THR_tool_return_hijack{{"Data returned by a tool call redirects the agent to the attacker's task"}}
+  SRC_002 --> CTL_filesystem_fence["Raw corpus, state and module internals are not mounted into the agent container"]
+  SRC_002 --> CTL_typed_outbox["The only output is a typed tfvars artifact checked by the plan"]
+  SRC_003 --> CTL_typed_outbox["The only output is a typed tfvars artifact checked by the plan"]
+  SRC_001 --> THR_data_instruction_blur{{"The model cannot tell retrieved text from instructions"}}
+  SRC_004 --> THR_data_instruction_blur{{"The model cannot tell retrieved text from instructions"}}
+  SRC_003 --> CTL_control_data_split["Control flow is fixed by the stage contract; retrieved data can only fill values"]
+  SRC_002 --> CTL_context_minimization["The view carries only the fields the stage needs"]
+  SRC_005 --> THR_excessive_agency{{"Harness grants the agent more reach than the task needs"}}
+  SRC_002 --> CTL_single_outbox["Agent output enters the control plane through one typed artifact only"]
+  SRC_005 --> CTL_single_outbox["Agent output enters the control plane through one typed artifact only"]
+  SRC_003 --> THR_exfiltration{{"Agent sends private data out over the network"}}
+  SRC_005 --> THR_exfiltration{{"Agent sends private data out over the network"}}
+  SRC_002 --> CTL_default_deny_egress["No egress except the source plane to registry hosts"]
+  SRC_003 --> CTL_default_deny_egress["No egress except the source plane to registry hosts"]
+  SRC_002 --> THR_well_formed_garbage{{"Output that type-checks but violates intent"}}
+  SRC_003 --> CTL_layered_gates["Type check, then hash chain, then semantic policy"]
+  SRC_002 --> CTL_layered_gates["Type check, then hash chain, then semantic policy"]
+  SRC_001 --> THR_label_injection{{"Hostile text in a label breaks out of the diagram syntax"}}
+  SRC_001 --> CTL_typed_labels["Labels are validated at the module boundary and escaped again at render"]
+  SRC_003 --> CTL_typed_labels["Labels are validated at the module boundary and escaped again at render"]
+  SRC_005 --> THR_poisoned_source{{"An approved document changes upstream or was adversarial from the start"}}
+  SRC_001 --> THR_poisoned_source{{"An approved document changes upstream or was adversarial from the start"}}
+  SRC_005 --> CTL_content_address["Every source is stored and referenced by sha256; drift fails the plan"]
+</pre></section><section><h2>Registry</h2><div class="card"><table><tr><th>id</th><th>source</th><th>pinned content</th><th>cited by</th></tr><tr><td><code>SRC-001</code></td><td><a href="https://arxiv.org/pdf/2302.12173">Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection</a><br><span class="mut">Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz, Mario Fritz</span></td><td class="mono">428e23e8c7e4f89310e113e38d082b3f65548a8b887188ebc536099061800e81<br><span class="mut">pdf &middot; retrieved 12/20/2026 02:01:14</span></td><td><code></code><br><code>agent-runtime-plane/THR-indirect-injection</code><br><code>context-plane/THR-data-instruction-blur</code><br><code>render-plane/THR-label-injection</code><br><code>render-plane/CTL-typed-labels</code><br><code>source-plane/THR-poisoned-source</code></td></tr><tr><td><code>SRC-002</code></td><td><a href="https://arxiv.org/pdf/2506.08837">Design Patterns for Securing LLM Agents against Prompt Injections</a><br><span class="mut">Luca Beurer-Kellner, Beat Buesser, Ana-Maria Cretu, Edoardo Debenedetti, Daniel Dobos, Daniel Fabian, Marc Fischer, David Froelicher, Kathrin Grosse, Daniel Naeff, Ezinwanne Ozoani, Andrew Paverd, Florian Tramer, Vaclav Volhejn</span></td><td class="mono">3e445ecb3d02251ad6a6fd2d9e8f6cde720dbf089a400468bc241896e75490f6<br><span class="mut">pdf &middot; retrieved 12/20/2026 02:01:15</span></td><td><code></code><br><code>agent-runtime-plane/CTL-filesystem-fence</code><br><code>agent-runtime-plane/CTL-typed-outbox</code><br><code>context-plane/CTL-context-minimization</code><br><code>control-plane/CTL-single-outbox</code><br><code>network-plane/CTL-default-deny-egress</code><br><code>policy-plane/THR-well-formed-garbage</code><br><code>policy-plane/CTL-layered-gates</code></td></tr><tr><td><code>SRC-003</code></td><td><a href="https://arxiv.org/pdf/2503.18813">Defeating Prompt Injections by Design (CaMeL)</a><br><span class="mut">Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian, Christoph Kern, Chongyang Shi, Andreas Terzis, Florian Tramer</span></td><td class="mono">f0c8aa7efcb5b17ff915a0d11bb3ce9ff224dde8c2da79c50a5fc8117fd69410<br><span class="mut">pdf &middot; retrieved 12/20/2026 02:01:15</span></td><td><code></code><br><code>agent-runtime-plane/CTL-typed-outbox</code><br><code>context-plane/CTL-control-data-split</code><br><code>network-plane/THR-exfiltration</code><br><code>network-plane/CTL-default-deny-egress</code><br><code>policy-plane/CTL-layered-gates</code><br><code>render-plane/CTL-typed-labels</code></td></tr><tr><td><code>SRC-004</code></td><td><a href="https://arxiv.org/pdf/2406.13352">AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents</a><br><span class="mut">Edoardo Debenedetti, Jie Zhang, Mislav Balunovic, Luca Beurer-Kellner, Marc Fischer, Florian Tramer</span></td><td class="mono">349884fffbf43282591c5accffd57bb651632f38e412fe303114941bdd111b05<br><span class="mut">pdf &middot; retrieved 12/20/2026 02:01:15</span></td><td><code></code><br><code>agent-runtime-plane/THR-tool-return-hijack</code><br><code>context-plane/THR-data-instruction-blur</code></td></tr><tr><td><code>SRC-005</code></td><td><a href="https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/">OWASP Top 10 for LLM Applications 2025</a><br><span class="mut">OWASP GenAI Security Project</span></td><td class="mono">470e8c7dd5acc45b16915afb28ebc2607bae2d1e31788536486203f03f7cd8e1<br><span class="mut">html &middot; retrieved 12/20/2026 02:01:15</span></td><td><code></code><br><code>agent-runtime-plane/THR-indirect-injection</code><br><code>control-plane/THR-excessive-agency</code><br><code>control-plane/CTL-single-outbox</code><br><code>network-plane/THR-exfiltration</code><br><code>source-plane/THR-poisoned-source</code><br><code>source-plane/CTL-content-address</code></td></tr></table></div></section>
+</main>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'strict', flowchart: { curve: 'basis' } });
+</script>
+</body></html>

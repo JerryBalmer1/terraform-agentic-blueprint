@@ -1,0 +1,75 @@
+{
+  "id": "agent-runtime-plane",
+  "name": "Agent runtime",
+  "purpose": "Where the coding agent runs. Sees a compiled, sanitized view of the corpus and the current stage contract. Authors exactly one artifact per stage.",
+  "isolation_tier": "rootless-container",
+  "may_read": [
+    "compiled_view.json",
+    "stage_contract.json",
+    "execution_mode.json",
+    "last_rejection.json"
+  ],
+  "may_write": [
+    "outbox/stage_N_input.tfvars.json"
+  ],
+  "may_not": [
+    "terraform state",
+    "raw sources",
+    "blueprint module internals",
+    "network egress",
+    "host filesystem"
+  ],
+  "flows_to": [
+    "control-plane"
+  ],
+  "threats": [
+    {
+      "id": "THR-indirect-injection",
+      "title": "Instructions hidden in retrieved data hijack the agent",
+      "claim": "SRC-001 demonstrates that prompts planted in data an LLM later retrieves can fully compromise LLM-integrated applications without direct access to the model.",
+      "source_ids": [
+        "SRC-001",
+        "SRC-005"
+      ]
+    },
+    {
+      "id": "THR-tool-return-hijack",
+      "title": "Data returned by a tool call redirects the agent to the attacker's task",
+      "claim": "SRC-004 benchmarks agents executing tools over untrusted data and shows injections in tool returns succeed against state-of-the-art agents in a measurable share of cases.",
+      "source_ids": [
+        "SRC-004"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "CTL-filesystem-fence",
+      "title": "Raw corpus, state and module internals are not mounted into the agent container",
+      "claim": "SRC-002 argues that reliable protection comes from constraining what the agent can reach and do, since heuristic defenses on the model itself remain brittle.",
+      "mitigates": [
+        "THR-indirect-injection"
+      ],
+      "source_ids": [
+        "SRC-002"
+      ]
+    },
+    {
+      "id": "CTL-typed-outbox",
+      "title": "The only output is a typed tfvars artifact checked by the plan",
+      "claim": "Plan-then-execute and code-then-execute patterns in SRC-002 fix the action set before untrusted data is read, so injected text cannot add actions.",
+      "mitigates": [
+        "THR-indirect-injection",
+        "THR-tool-return-hijack"
+      ],
+      "source_ids": [
+        "SRC-002",
+        "SRC-003"
+      ]
+    }
+  ],
+  "tags": {
+    "layer": "ai",
+    "trust": "untrusted",
+    "owner": "agent"
+  }
+}

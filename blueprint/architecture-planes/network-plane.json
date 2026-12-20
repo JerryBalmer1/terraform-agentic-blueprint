@@ -1,0 +1,49 @@
+{
+  "id": "network-plane",
+  "name": "Network plane",
+  "purpose": "The foundation. Decides which plane can open a connection to what. Default deny; the source plane is the only one with egress, and only to hosts in the source registry.",
+  "isolation_tier": "network",
+  "may_read": [
+    "sources/registry.json (allowed hosts)"
+  ],
+  "may_write": [
+    "egress allowlist for the source plane"
+  ],
+  "may_not": [
+    "give the agent runtime any egress",
+    "allow a host not in the registry"
+  ],
+  "flows_to": [
+    "source-plane"
+  ],
+  "threats": [
+    {
+      "id": "THR-exfiltration",
+      "title": "Agent sends private data out over the network",
+      "claim": "SRC-003 treats exfiltration of private data over unauthorized data flows as a core attack outcome and blocks it with capabilities on every value.",
+      "source_ids": [
+        "SRC-003",
+        "SRC-005"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "CTL-default-deny-egress",
+      "title": "No egress except the source plane to registry hosts",
+      "claim": "Removing the tools and channels an injected instruction could use is the constraint-first approach argued in SRC-002; with no route out, nothing can leave.",
+      "mitigates": [
+        "THR-exfiltration"
+      ],
+      "source_ids": [
+        "SRC-002",
+        "SRC-003"
+      ]
+    }
+  ],
+  "tags": {
+    "layer": "infrastructure",
+    "trust": "root",
+    "owner": "human"
+  }
+}

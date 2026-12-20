@@ -1,0 +1,53 @@
+{
+  "id": "control-plane",
+  "name": "Control plane",
+  "purpose": "Runs the harness: terraform init, plan, apply, and the ledger. Holds state. Nothing the agent writes reaches here except through the outbox.",
+  "isolation_tier": "host",
+  "may_read": [
+    "blueprint modules (read-only, hash-pinned)",
+    "sources/registry.json",
+    "agent outbox"
+  ],
+  "may_write": [
+    "terraform state",
+    "ledger/",
+    "docs/architecture.json"
+  ],
+  "may_not": [
+    "edit blueprint modules during a run",
+    "accept an outbox artifact that fails plan"
+  ],
+  "flows_to": [
+    "policy-plane",
+    "render-plane"
+  ],
+  "threats": [
+    {
+      "id": "THR-excessive-agency",
+      "title": "Harness grants the agent more reach than the task needs",
+      "claim": "OWASP LLM06:2025 Excessive Agency names over-broad permissions and autonomy as a top-ten risk class for LLM applications.",
+      "source_ids": [
+        "SRC-005"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "CTL-single-outbox",
+      "title": "Agent output enters the control plane through one typed artifact only",
+      "claim": "Restricting the set of actions an agent can take, rather than trusting the model to behave, is the shared premise of the design patterns in SRC-002.",
+      "mitigates": [
+        "THR-excessive-agency"
+      ],
+      "source_ids": [
+        "SRC-002",
+        "SRC-005"
+      ]
+    }
+  ],
+  "tags": {
+    "layer": "infrastructure",
+    "trust": "root",
+    "owner": "human"
+  }
+}

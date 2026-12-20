@@ -1,0 +1,50 @@
+{
+  "id": "render-plane",
+  "name": "Render plane",
+  "purpose": "Deterministic compiler from docs/architecture.json to HTML diagrams and markdown. No model in the loop. Labels are already constrained to a safe character set by the plane contract.",
+  "isolation_tier": "rootless-container",
+  "may_read": [
+    "docs/architecture.json"
+  ],
+  "may_write": [
+    "docs/views/",
+    "docs/index.html"
+  ],
+  "may_not": [
+    "read sources/raw",
+    "read state",
+    "accept labels outside the safe set"
+  ],
+  "flows_to": [
+    "context-plane"
+  ],
+  "threats": [
+    {
+      "id": "THR-label-injection",
+      "title": "Hostile text in a label breaks out of the diagram syntax",
+      "claim": "SRC-001 shows injected text riding along in retrieved content; a diagram label built from such content is the same channel in a different syntax.",
+      "source_ids": [
+        "SRC-001"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "CTL-typed-labels",
+      "title": "Labels are validated at the module boundary and escaped again at render",
+      "claim": "Treating all externally sourced strings as data, never as syntax, follows the data and instruction separation argued in SRC-001 and SRC-003.",
+      "mitigates": [
+        "THR-label-injection"
+      ],
+      "source_ids": [
+        "SRC-001",
+        "SRC-003"
+      ]
+    }
+  ],
+  "tags": {
+    "layer": "infrastructure",
+    "trust": "semi-trusted",
+    "owner": "harness"
+  }
+}

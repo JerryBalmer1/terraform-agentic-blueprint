@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Infrastructure - terraform-agentic-blueprint</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{--bg:#0f1115;--fg:#e6e6e6;--mut:#9aa0a6;--card:#171a21;--line:#2a2f3a;--acc:#6cb6ff;--warn:#ffb86c;--bad:#ff6c6c;--ok:#7bd88f}
+@media (prefers-color-scheme: light){:root{--bg:#fafafa;--fg:#1b1b1b;--mut:#5f6368;--card:#fff;--line:#ddd;--acc:#0b63c4;--warn:#b26a00;--bad:#b00020;--ok:#1e7f3c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+header{padding:18px 28px;border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header .meta{color:var(--mut);font-family:ui-monospace,Consolas,monospace;font-size:12px}
+nav a{color:var(--acc);text-decoration:none;margin-right:14px}nav a.cur{text-decoration:underline}
+main{padding:20px 28px;max-width:1400px}section{margin-bottom:34px}
+h2{font-size:17px;border-left:3px solid var(--acc);padding-left:10px}h3{font-size:15px;margin:18px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:12px;color:var(--mut);margin-right:4px}
+.tier-host{color:#ffb86c}.tier-rootless-container{color:#7bd88f}.tier-qemu-vm{color:#b48cff}.tier-network{color:#6cb6ff}
+.card.tier-network{border-left:4px solid #6cb6ff}.card.tier-host{border-left:4px solid #ffb86c}.card.tier-rootless-container{border-left:4px solid #7bd88f}.card.tier-qemu-vm{border-left:4px solid #b48cff}
+.warn{color:var(--warn)}.bad{color:var(--bad)}.mut{color:var(--mut)}
+.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto}
+ul.plain{margin:4px 0;padding-left:18px}</style></head>
+<body>
+<header><h1>Infrastructure</h1><nav><a href="../index.html">Overview</a><a class="cur" href="../views/infrastructure.html">Infrastructure</a><a href="../views/flow.html">Flow</a><a href="../views/security.html">Security</a><a href="../views/research.html">Research</a><a href="../views/changes.html">Changes</a></nav>
+<span class="meta">arch v1 &middot; inputs 21f712b3d089 &middot; 7 planes &middot; 5 sources</span></header>
+<main>
+<section><h2>Architecture planes by isolation tier</h2><p class="mut">Tiers, top to bottom: <span class="tag" style="border-color:#b48cff;color:#b48cff">QEMU VM (most isolated)</span> <span class="tag" style="border-color:#7bd88f;color:#7bd88f">Rootless container</span> <span class="tag" style="border-color:#ffb86c;color:#ffb86c">Host (root of trust)</span> <span class="tag" style="border-color:#6cb6ff;color:#6cb6ff">Network (foundation, default deny)</span></p><pre class="mermaid">
+flowchart TB
+  subgraph tier_rootless_container["Rootless container"]
+    direction LR
+    agent_runtime_plane["Agent runtime"]:::rootless_container
+    context_plane["Context plane"]:::rootless_container
+    render_plane["Render plane"]:::rootless_container
+    source_plane["Source plane"]:::rootless_container
+  end
+  subgraph tier_host["Host (root of trust)"]
+    direction LR
+    control_plane["Control plane"]:::host
+    policy_plane["Policy plane"]:::host
+  end
+  subgraph tier_network["Network (foundation, default deny)"]
+    direction LR
+    network_plane["Network plane"]:::network
+  end
+  tier_rootless_container ~~~ tier_host
+  tier_host ~~~ tier_network
+  agent_runtime_plane --> control_plane
+  context_plane --> agent_runtime_plane
+  control_plane --> policy_plane
+  control_plane --> render_plane
+  network_plane --> source_plane
+  policy_plane --> control_plane
+  render_plane --> context_plane
+  source_plane --> context_plane
+  source_plane --> policy_plane
+  classDef rootless_container fill:#1f3d2b,stroke:#7bd88f,stroke-width:2px,color:#ffffff
+  style tier_rootless_container fill:#1f3d2b33,stroke:#7bd88f,stroke-width:2px,color:#7bd88f
+  classDef host fill:#4a3517,stroke:#ffb86c,stroke-width:2px,color:#ffffff
+  style tier_host fill:#4a351733,stroke:#ffb86c,stroke-width:2px,color:#ffb86c
+  classDef network fill:#1c3350,stroke:#6cb6ff,stroke-width:2px,color:#ffffff
+  style tier_network fill:#1c335033,stroke:#6cb6ff,stroke-width:2px,color:#6cb6ff
+</pre></section><section><h2 class="tier-rootless-container">Rootless container</h2><div class="grid"><div class="card tier-rootless-container"><h3>Agent runtime <code>agent-runtime-plane</code> <span class="tier-rootless-container">rootless-container</span></h3>
+<p>Where the coding agent runs. Sees a compiled, sanitized view of the corpus and the current stage contract. Authors exactly one artifact per stage.</p>
+<div><span class="tag">layer=ai</span><span class="tag">owner=agent</span><span class="tag">trust=untrusted</span></div>
+<table><tr><th>may read</th><th>may write</th><th>may not</th></tr>
+<tr><td><ul class="plain"><li>compiled_view.json</li><li>stage_contract.json</li><li>execution_mode.json</li><li>last_rejection.json</li></ul></td><td><ul class="plain"><li>outbox/stage_N_input.tfvars.json</li></ul></td><td><ul class="plain"><li>terraform state</li><li>raw sources</li><li>blueprint module internals</li><li>network egress</li><li>host filesystem</li></ul></td></tr></table>
+<p class="mut">flows to: <code>control-plane</code></p>
+</div><div class="card tier-rootless-container"><h3>Context plane <code>context-plane</code> <span class="tier-rootless-container">rootless-container</span></h3>
+<p>Builds what the agent is allowed to see. Compiles pinned sources into compiled_view.json with every external string wrapped as untrusted data. This is where the context-engineering methods live.</p>
+<div><span class="tag">layer=ai</span><span class="tag">owner=harness</span><span class="tag">trust=semi-trusted</span></div>
+<table><tr><th>may read</th><th>may write</th><th>may not</th></tr>
+<tr><td><ul class="plain"><li>sources/raw/ (pinned hashes only)</li><li>sources/registry.json</li><li>docs/architecture.json</li></ul></td><td><ul class="plain"><li>compiled_view.json</li><li>stage_contract.json</li></ul></td><td><ul class="plain"><li>pass raw document text through unwrapped</li><li>include state or module internals in the view</li></ul></td></tr></table>
+<p class="mut">flows to: <code>agent-runtime-plane</code></p>
+</div><div class="card tier-rootless-container"><h3>Render plane <code>render-plane</code> <span class="tier-rootless-container">rootless-container</span></h3>
+<p>Deterministic compiler from docs/architecture.json to HTML diagrams and markdown. No model in the loop. Labels are already constrained to a safe character set by the plane contract.</p>
+<div><span class="tag">layer=infrastructure</span><span class="tag">owner=harness</span><span class="tag">trust=semi-trusted</span></div>
+<table><tr><th>may read</th><th>may write</th><th>may not</th></tr>
+<tr><td><ul class="plain"><li>docs/architecture.json</li></ul></td><td><ul class="plain"><li>docs/views/</li><li>docs/index.html</li></ul></td><td><ul class="plain"><li>read sources/raw</li><li>read state</li><li>accept labels outside the safe set</li></ul></td></tr></table>
+<p class="mut">flows to: <code>context-plane</code></p>
+</div><div class="card tier-rootless-container"><h3>Source plane <code>source-plane</code> <span class="tier-rootless-container">rootless-container</span></h3>
+<p>Downloads approved documents, hashes them, pins them in the registry. The only plane with outbound network, limited to the allowlisted hosts in the registry.</p>
+<div><span class="tag">layer=infrastructure</span><span class="tag">owner=harness</span><span class="tag">trust=semi-trusted</span></div>
+<table><tr><th>may read</th><th>may write</th><th>may not</th></tr>
+<tr><td><ul class="plain"><li>sources/registry.json</li><li>allowlisted https hosts</li></ul></td><td><ul class="plain"><li>sources/raw/</li><li>sources/registry.json (sha256, retrieved_at only)</li></ul></td><td><ul class="plain"><li>fetch a host not in the registry</li><li>overwrite a pinned hash without a ledger event</li></ul></td></tr></table>
+<p class="mut">flows to: <code>context-plane</code> <code>policy-plane</code></p>
+</div></div></section><section><h2 class="tier-host">Host (root of trust)</h2><div class="grid"><div class="card tier-host"><h3>Control plane <code>control-plane</code> <span class="tier-host">host</span></h3>
+<p>Runs the harness: terraform init, plan, apply, and the ledger. Holds state. Nothing the agent writes reaches here except through the outbox.</p>
+<div><span class="tag">layer=infrastructure</span><span class="tag">owner=human</span><span class="tag">trust=root</span></div>
+<table><tr><th>may read</th><th>may write</th><th>may not</th></tr>
+<tr><td><ul class="plain"><li>blueprint modules (read-only, hash-pinned)</li><li>sources/registry.json</li><li>agent outbox</li></ul></td><td><ul class="plain"><li>terraform state</li><li>ledger/</li><li>docs/architecture.json</li></ul></td><td><ul class="plain"><li>edit blueprint modules during a run</li><li>accept an outbox artifact that fails plan</li></ul></td></tr></table>
+<p class="mut">flows to: <code>policy-plane</code> <code>render-plane</code></p>
+</div><div class="card tier-host"><h3>Policy plane <code>policy-plane</code> <span class="tier-host">host</span></h3>
+<p>The gates. Terraform type validation catches malformed input; hash preconditions catch drift; the stage chain requires the prior verified hash. A semantic gate (OPA on plan JSON) is the next addition.</p>
+<div><span class="tag">layer=security</span><span class="tag">owner=human</span><span class="tag">trust=root</span></div>
+<table><tr><th>may read</th><th>may write</th><th>may not</th></tr>
+<tr><td><ul class="plain"><li>plan JSON</li><li>sources/registry.json</li><li>blueprint modules</li></ul></td><td><ul class="plain"><li>verdict (accept or reject with diagnostics)</li><li>last_rejection.json</li></ul></td><td><ul class="plain"><li>be edited by the agent</li><li>pass a stage whose inputs reference an unverified hash</li></ul></td></tr></table>
+<p class="mut">flows to: <code>control-plane</code></p>
+</div></div></section><section><h2 class="tier-network">Network (foundation, default deny)</h2><div class="grid"><div class="card tier-network"><h3>Network plane <code>network-plane</code> <span class="tier-network">network</span></h3>
+<p>The foundation. Decides which plane can open a connection to what. Default deny; the source plane is the only one with egress, and only to hosts in the source registry.</p>
+<div><span class="tag">layer=infrastructure</span><span class="tag">owner=human</span><span class="tag">trust=root</span></div>
+<table><tr><th>may read</th><th>may write</th><th>may not</th></tr>
+<tr><td><ul class="plain"><li>sources/registry.json (allowed hosts)</li></ul></td><td><ul class="plain"><li>egress allowlist for the source plane</li></ul></td><td><ul class="plain"><li>give the agent runtime any egress</li><li>allow a host not in the registry</li></ul></td></tr></table>
+<p class="mut">flows to: <code>source-plane</code></p>
+</div></div></section>
+</main>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'strict', flowchart: { curve: 'basis' } });
+</script>
+</body></html>

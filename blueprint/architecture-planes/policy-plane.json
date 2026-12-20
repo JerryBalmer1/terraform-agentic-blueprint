@@ -1,0 +1,51 @@
+{
+  "id": "policy-plane",
+  "name": "Policy plane",
+  "purpose": "The gates. Terraform type validation catches malformed input; hash preconditions catch drift; the stage chain requires the prior verified hash. A semantic gate (OPA on plan JSON) is the next addition.",
+  "isolation_tier": "host",
+  "may_read": [
+    "plan JSON",
+    "sources/registry.json",
+    "blueprint modules"
+  ],
+  "may_write": [
+    "verdict (accept or reject with diagnostics)",
+    "last_rejection.json"
+  ],
+  "may_not": [
+    "be edited by the agent",
+    "pass a stage whose inputs reference an unverified hash"
+  ],
+  "flows_to": [
+    "control-plane"
+  ],
+  "threats": [
+    {
+      "id": "THR-well-formed-garbage",
+      "title": "Output that type-checks but violates intent",
+      "claim": "SRC-002 notes that defenses which only check form remain heuristic; placeholder values satisfy a schema while subverting the design.",
+      "source_ids": [
+        "SRC-002"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "CTL-layered-gates",
+      "title": "Type check, then hash chain, then semantic policy",
+      "claim": "SRC-003 enforces security policies at each tool call on top of flow separation, showing that structural checks and policy checks are complementary layers.",
+      "mitigates": [
+        "THR-well-formed-garbage"
+      ],
+      "source_ids": [
+        "SRC-003",
+        "SRC-002"
+      ]
+    }
+  ],
+  "tags": {
+    "layer": "security",
+    "trust": "root",
+    "owner": "human"
+  }
+}

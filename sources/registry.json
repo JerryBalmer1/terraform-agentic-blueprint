@@ -1,0 +1,93 @@
+{
+  "schema": "tab.sources.v1",
+  "note": "sha256 and retrieved_at are filled by sources/fetch.ps1. An entry with an empty sha256 fails the plan on purpose.",
+  "sources": [
+    {
+      "id": "SRC-001",
+      "title": "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection",
+      "authors": [
+        "Kai Greshake",
+        "Sahar Abdelnabi",
+        "Shailesh Mishra",
+        "Christoph Endres",
+        "Thorsten Holz",
+        "Mario Fritz"
+      ],
+      "url": "https://arxiv.org/pdf/2302.12173",
+      "kind": "pdf",
+      "retrieved_at": "2026-12-20T02:01:14Z",
+      "sha256": "428e23e8c7e4f89310e113e38d082b3f65548a8b887188ebc536099061800e81"
+    },
+    {
+      "id": "SRC-002",
+      "title": "Design Patterns for Securing LLM Agents against Prompt Injections",
+      "authors": [
+        "Luca Beurer-Kellner",
+        "Beat Buesser",
+        "Ana-Maria Cretu",
+        "Edoardo Debenedetti",
+        "Daniel Dobos",
+        "Daniel Fabian",
+        "Marc Fischer",
+        "David Froelicher",
+        "Kathrin Grosse",
+        "Daniel Naeff",
+        "Ezinwanne Ozoani",
+        "Andrew Paverd",
+        "Florian Tramer",
+        "Vaclav Volhejn"
+      ],
+      "url": "https://arxiv.org/pdf/2506.08837",
+      "kind": "pdf",
+      "retrieved_at": "2026-12-20T02:01:15Z",
+      "sha256": "3e445ecb3d02251ad6a6fd2d9e8f6cde720dbf089a400468bc241896e75490f6"
+    },
+    {
+      "id": "SRC-003",
+      "title": "Defeating Prompt Injections by Design (CaMeL)",
+      "authors": [
+        "Edoardo Debenedetti",
+        "Ilia Shumailov",
+        "Tianqi Fan",
+        "Jamie Hayes",
+        "Nicholas Carlini",
+        "Daniel Fabian",
+        "Christoph Kern",
+        "Chongyang Shi",
+        "Andreas Terzis",
+        "Florian Tramer"
+      ],
+      "url": "https://arxiv.org/pdf/2503.18813",
+      "kind": "pdf",
+      "retrieved_at": "2026-12-20T02:01:15Z",
+      "sha256": "f0c8aa7efcb5b17ff915a0d11bb3ce9ff224dde8c2da79c50a5fc8117fd69410"
+    },
+    {
+      "id": "SRC-004",
+      "title": "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
+      "authors": [
+        "Edoardo Debenedetti",
+        "Jie Zhang",
+        "Mislav Balunovic",
+        "Luca Beurer-Kellner",
+        "Marc Fischer",
+        "Florian Tramer"
+      ],
+      "url": "https://arxiv.org/pdf/2406.13352",
+      "kind": "pdf",
+      "retrieved_at": "2026-12-20T02:01:15Z",
+      "sha256": "349884fffbf43282591c5accffd57bb651632f38e412fe303114941bdd111b05"
+    },
+    {
+      "id": "SRC-005",
+      "title": "OWASP Top 10 for LLM Applications 2025",
+      "authors": [
+        "OWASP GenAI Security Project"
+      ],
+      "url": "https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/",
+      "kind": "html",
+      "retrieved_at": "2026-12-20T02:01:15Z",
+      "sha256": "470e8c7dd5acc45b16915afb28ebc2607bae2d1e31788536486203f03f7cd8e1"
+    }
+  ]
+}

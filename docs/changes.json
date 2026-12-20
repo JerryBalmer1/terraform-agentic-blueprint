@@ -1,0 +1,144 @@
+{
+  "plan_sha256": "af873ea2b23384e460ee47ff06a719a2381e71776fac78eeb719165495ca5401",
+  "generated": "2026-12-20T02:19:32Z",
+  "changes": [
+    {
+      "kind": "architecture",
+      "boundary": "architecture",
+      "action": "changed",
+      "fields": [
+        "edges",
+        "input_fingerprint",
+        "planes",
+        "uncited_sources"
+      ],
+      "address": "terraform_data.architecture"
+    },
+    {
+      "kind": "plane",
+      "boundary": "PLN-agent",
+      "action": "removed",
+      "fields": [],
+      "address": "module.plane[\"PLN-agent\"].terraform_data.plane"
+    },
+    {
+      "kind": "plane",
+      "boundary": "PLN-context",
+      "action": "removed",
+      "fields": [],
+      "address": "module.plane[\"PLN-context\"].terraform_data.plane"
+    },
+    {
+      "kind": "plane",
+      "boundary": "PLN-control",
+      "action": "removed",
+      "fields": [],
+      "address": "module.plane[\"PLN-control\"].terraform_data.plane"
+    },
+    {
+      "kind": "plane",
+      "boundary": "PLN-policy",
+      "action": "removed",
+      "fields": [],
+      "address": "module.plane[\"PLN-policy\"].terraform_data.plane"
+    },
+    {
+      "kind": "plane",
+      "boundary": "PLN-render",
+      "action": "removed",
+      "fields": [],
+      "address": "module.plane[\"PLN-render\"].terraform_data.plane"
+    },
+    {
+      "kind": "plane",
+      "boundary": "PLN-source",
+      "action": "removed",
+      "fields": [],
+      "address": "module.plane[\"PLN-source\"].terraform_data.plane"
+    },
+    {
+      "kind": "plane",
+      "boundary": "agent-runtime-plane",
+      "action": "added",
+      "fields": [],
+      "address": "module.plane[\"agent-runtime-plane\"].terraform_data.plane"
+    },
+    {
+      "kind": "plane",
+      "boundary": "context-plane",
+      "action": "added",
+      "fields": [],
+      "address": "module.plane[\"context-plane\"].terraform_data.plane"
+    },
+    {
+      "kind": "plane",
+      "boundary": "control-plane",
+      "action": "added",
+      "fields": [],
+      "address": "module.plane[\"control-plane\"].terraform_data.plane"
+    },
+    {
+      "kind": "plane",
+      "boundary": "network-plane",
+      "action": "added",
+      "fields": [],
+      "address": "module.plane[\"network-plane\"].terraform_data.plane"
+    },
+    {
+      "kind": "plane",
+      "boundary": "policy-plane",
+      "action": "added",
+      "fields": [],
+      "address": "module.plane[\"policy-plane\"].terraform_data.plane"
+    },
+    {
+      "kind": "plane",
+      "boundary": "render-plane",
+      "action": "added",
+      "fields": [],
+      "address": "module.plane[\"render-plane\"].terraform_data.plane"
+    },
+    {
+      "kind": "plane",
+      "boundary": "source-plane",
+      "action": "added",
+      "fields": [],
+      "address": "module.plane[\"source-plane\"].terraform_data.plane"
+    },
+    {
+      "kind": "source",
+      "boundary": "SRC-001",
+      "action": "unchanged",
+      "fields": [],
+      "address": "module.source[\"SRC-001\"].terraform_data.source"
+    },
+    {
+      "kind": "source",
+      "boundary": "SRC-002",
+      "action": "unchanged",
+      "fields": [],
+      "address": "module.source[\"SRC-002\"].terraform_data.source"
+    },
+    {
+      "kind": "source",
+      "boundary": "SRC-003",
+      "action": "unchanged",
+      "fields": [],
+      "address": "module.source[\"SRC-003\"].terraform_data.source"
+    },
+    {
+      "kind": "source",
+      "boundary": "SRC-004",
+      "action": "unchanged",
+      "fields": [],
+      "address": "module.source[\"SRC-004\"].terraform_data.source"
+    },
+    {
+      "kind": "source",
+      "boundary": "SRC-005",
+      "action": "unchanged",
+      "fields": [],
+      "address": "module.source[\"SRC-005\"].terraform_data.source"
+    }
+  ]
+}
